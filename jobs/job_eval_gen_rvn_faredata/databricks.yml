@@ -1,0 +1,84 @@
+# =============================================================================
+# Bundle of the job job_eval_gen_rvn_faredata · family ba_rvn · domain COM
+#
+# Evaluates the Genie space gen_rvn_faredata. Deployed apart from the space, it does not
+# read its files. What it evaluates reaches it through Databricks: the Genie space (its id) and the
+# questions table that the deployment of the space publishes.
+#
+# TO_BE_DEFINED: value not known yet.
+# No secrets here: authentication belongs to the CLI profile or the service principal.
+# =============================================================================
+bundle:
+  name: vis_com_ba_rvn_job_eval_gen_rvn_faredata
+
+include:
+  - resources/*.yml
+
+variables:
+  # Genie space gen_rvn_faredata
+  wf_genie_space_id:
+    description: Id of the Genie space gen_rvn_faredata
+  wf_eval_questions:
+    description: Table with the evaluation questions, published by the deployment of the space
+
+  # Evaluation
+  wf_warehouse_id:
+    description: SQL warehouse where the scorers run the reference SQL
+  wf_judge_endpoint:
+    description: Serving endpoint of the judge model
+    default: databricks-claude-sonnet-5-5
+  wf_eval_experiment:
+    description: MLflow experiment of the evaluation of answers
+  wf_eval_dataset:
+    description: MLflow evaluation dataset (Unity Catalog table), built from the questions table
+  wf_benchmark_threshold:
+    description: Minimum accuracy of the benchmarks with reference SQL (fraction from 0 to 1)
+    default: "0.8"
+  wf_response_threshold:
+    description: Minimum share of passed answers graded by the scorers (fraction from 0 to 1)
+    default: "0.8"
+
+  # Identity of the job in qa and prd. The pipeline passes it from its variable group
+  # (--var wf_run_as_sp=... or BUNDLE_VAR_wf_run_as_sp). It is not used in dev.
+  wf_run_as_sp:
+    description: Application id of the service principal that the job runs as (qa, prd)
+    default: TO_BE_DEFINED
+
+# The workspace host is not in this file: locally it comes from the CLI profile
+# (DATABRICKS_CONFIG_PROFILE) and in the pipeline from DATABRICKS_HOST of the variable group.
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      wf_genie_space_id: 01f1dd32fc08108d8a5180c0c9b8d7a6
+      wf_eval_questions: ambassador_class.vis.eval_gen_rvn_faredata_preguntas
+      wf_warehouse_id: 1dced1ebab06893a   # AZ-DTBK-USE-GENIE-VIS-PRD-SQLDW
+      wf_eval_experiment: /Shared/VIS/COM/ba_rvn/genie/gen_rvn_faredata/gen_rvn_faredata_eval
+      wf_eval_dataset: ambassador_class.vis.eval_gen_rvn_faredata_respuestas
+
+  qa:
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/VIS/COM/ba_rvn/jobs/job_eval_gen_rvn_faredata/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      service_principal_name: ${var.wf_run_as_sp}
+    variables:
+      wf_genie_space_id: TO_BE_DEFINED
+      wf_eval_questions: TO_BE_DEFINED
+      wf_warehouse_id: TO_BE_DEFINED
+      wf_eval_experiment: TO_BE_DEFINED
+      wf_eval_dataset: TO_BE_DEFINED
+
+  prd:
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/VIS/COM/ba_rvn/jobs/job_eval_gen_rvn_faredata/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      service_principal_name: ${var.wf_run_as_sp}
+    variables:
+      wf_genie_space_id: TO_BE_DEFINED
+      wf_eval_questions: TO_BE_DEFINED
+      wf_warehouse_id: TO_BE_DEFINED
+      wf_eval_experiment: TO_BE_DEFINED
+      wf_eval_dataset: TO_BE_DEFINED

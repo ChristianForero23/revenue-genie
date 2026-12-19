@@ -1,0 +1,60 @@
+# =============================================================================
+# Job job_eval_gen_rvn_faredata · evaluates the Genie space gen_rvn_faredata
+#
+#   benchmarks  accuracy of the SQL result (Genie benchmarks), wf_benchmark_threshold
+#   responses   quality of the answer (MLflow dataset and scorers), wf_response_threshold
+#
+# Each task fails below its threshold. The second one runs even if the first fails,
+# to have both indicators. It evaluates with the dataset and scorers registered from
+# src/notebooks/evaluate_responses.
+# =============================================================================
+resources:
+  jobs:
+    job_eval_gen_rvn_faredata:
+      name: job_eval_gen_rvn_faredata
+      description: Evaluates the Genie space gen_rvn_faredata and fails below the thresholds.
+      max_concurrent_runs: 1
+      tags:
+        product: gen_rvn_faredata
+        domain: COM
+        area: ba_rvn
+      environments:
+        - environment_key: serverless
+          spec:
+            client: "2"
+        - environment_key: serverless_mlflow
+          spec:
+            client: "3"
+            dependencies:
+              - mlflow[databricks]>=3.1
+      tasks:
+        - task_key: benchmarks
+          environment_key: serverless
+          spark_python_task:
+            python_file: ../src/evaluation/run_benchmarks.py
+            parameters:
+              - --space-id
+              - ${var.wf_genie_space_id}
+              - --threshold
+              - ${var.wf_benchmark_threshold}
+          timeout_seconds: 2700
+
+        - task_key: responses
+          depends_on:
+            - task_key: benchmarks
+          run_if: ALL_DONE
+          environment_key: serverless_mlflow
+          spark_python_task:
+            python_file: ../src/evaluation/evaluate_responses.py
+            parameters:
+              - --space-id
+              - ${var.wf_genie_space_id}
+              - --threshold
+              - ${var.wf_response_threshold}
+              - --experiment
+              - ${var.wf_eval_experiment}
+              - --dataset
+              - ${var.wf_eval_dataset}
+              - --label
+              - ${bundle.target}
+          timeout_seconds: 3600

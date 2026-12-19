@@ -1,0 +1,114 @@
+{
+  "_comment": "Readable source of the space. build_geniespace.py combines it with instructions.md and example_queries/*.sql into resources/gen_rvn_faredata.geniespace.yml. Do not edit the generated file.",
+  "sample_questions": [
+    "On which dates are we very cheap or uncompetitive for BOG-CTG?",
+    "For BOG-JFK, which periods are my competitors protecting that I am not?",
+    "What percentage of the time am I cheaper than a competitor?",
+    "Compare the minimum fares of BOG-GRU against BOG-GIG by airline",
+    "In the markets where I compete with Copa, what percentage of the time is my minimum fare lower over the next 3 months?",
+    "Trend of the competitors' minimum fare from South America to North America over the last 3 months, for flights in December 2026",
+    "How have TS prices evolved for flights in August, over the last week of observation, in domestic markets against LA and JA?"
+  ],
+  "metric_views": [
+    {
+      "identifier": "${wf_catalog_semantic}.${wf_schema_semantic}.dya_fac_rvn_faredata_metric_vw",
+      "description": "Minimum available Faredata fare by airline, market, point of sale, flight date, snapshot, trip type and currency (one Pharos point). Only the routes defined by Revenue Management. Daily load. Includes the region and management unit (gerencia) of each market, the competitive position and the demand protection with the thresholds of each route. Main source for all questions.",
+      "column_configs": [
+        {
+          "column_name": "gerencia",
+          "enable_entity_matching": true,
+          "enable_format_assistance": true
+        },
+        {
+          "column_name": "region_destino",
+          "enable_entity_matching": true,
+          "enable_format_assistance": true
+        },
+        {
+          "column_name": "region_origen",
+          "enable_entity_matching": true,
+          "enable_format_assistance": true
+        },
+        {
+          "column_name": "aerolinea",
+          "enable_entity_matching": true,
+          "enable_format_assistance": true
+        },
+        {
+          "column_name": "nombre_aerolinea",
+          "enable_entity_matching": true,
+          "enable_format_assistance": true
+        },
+        {
+          "column_name": "mercado",
+          "enable_entity_matching": true,
+          "enable_format_assistance": true
+        },
+        {
+          "column_name": "ruta",
+          "enable_entity_matching": true,
+          "enable_format_assistance": true
+        },
+        {
+          "column_name": "origen",
+          "enable_entity_matching": true,
+          "enable_format_assistance": true
+        },
+        {
+          "column_name": "destino",
+          "enable_entity_matching": true,
+          "enable_format_assistance": true
+        },
+        {
+          "column_name": "punto_venta",
+          "enable_entity_matching": true,
+          "enable_format_assistance": true
+        },
+        {
+          "column_name": "tipo_mercado",
+          "enable_entity_matching": true,
+          "enable_format_assistance": true
+        },
+        {
+          "column_name": "segmento_anticipacion",
+          "enable_entity_matching": true,
+          "enable_format_assistance": true
+        },
+        {
+          "column_name": "tipo_viaje",
+          "enable_entity_matching": true,
+          "enable_format_assistance": true
+        },
+        {
+          "column_name": "moneda",
+          "enable_entity_matching": true,
+          "enable_format_assistance": true
+        },
+        {
+          "column_name": "registros_fuente",
+          "exclude": true
+        },
+        {
+          "column_name": "tarifa_minima_usd",
+          "exclude": true
+        },
+        {
+          "column_name": "tarifa_minima_cop",
+          "exclude": true
+        }
+      ]
+    }
+  ],
+  "sql_functions": [
+    "${wf_catalog_semantic}.${wf_schema_semantic}.fn_rvn_posicion_competitiva_od",
+    "${wf_catalog_semantic}.${wf_schema_semantic}.fn_rvn_proteccion_demanda",
+    "${wf_catalog_semantic}.${wf_schema_semantic}.fn_rvn_porcentaje_competitivo",
+    "${wf_catalog_semantic}.${wf_schema_semantic}.fn_rvn_comparacion_mercados",
+    "${wf_catalog_semantic}.${wf_schema_semantic}.fn_rvn_frente_a_competidor",
+    "${wf_catalog_semantic}.${wf_schema_semantic}.fn_rvn_tendencia_regional",
+    "${wf_catalog_semantic}.${wf_schema_semantic}.fn_rvn_evolucion_domestica",
+    "${wf_catalog_semantic}.${wf_schema_semantic}.fn_rvn_variacion_precio",
+    "${wf_catalog_semantic}.${wf_schema_semantic}.fn_rvn_tarifa_promedio",
+    "${wf_catalog_semantic}.${wf_schema_semantic}.fn_rvn_composicion_diferencia"
+  ]
+}

@@ -1,0 +1,24 @@
+# =============================================================================
+# Genie space gen_rvn_faredata · competitive fare monitoring
+#
+# The definition is in gen_rvn_faredata.geniespace.yml, generated from src/genie.
+# Deploying replaces the permissions of the space with the ones listed here.
+# =============================================================================
+resources:
+  genie_spaces:
+    gen_rvn_faredata:
+      title: Competitive fare monitoring – Revenue Management
+      description: >-
+        Analyzes the minimum fares of Tailspin and its competitors. It compares
+        competitive position, demand protection and price evolution by market,
+        airline and flight date. It presents observed information only: it does
+        not recommend fares or forecast prices or demand.
+      warehouse_id: ${var.wf_warehouse_id}
+      serialized_space: ${var.gen_rvn_faredata_space}
+      lifecycle:
+        prevent_destroy: true
+      permissions:
+        - level: CAN_RUN
+          group_name: ${var.wf_group_analysts}
+        - level: CAN_EDIT
+          group_name: ${var.wf_group_authors}

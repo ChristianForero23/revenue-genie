@@ -1,0 +1,114 @@
+# =============================================================================
+# Bundle of the Genie space gen_rvn_faredata · family ba_rvn · domain COM
+#
+# `databricks bundle deploy` first runs deploy_objects.py (predeploy): tables,
+# views, functions, grants and the table of evaluation questions. Then it deploys
+# the Genie space. The evaluation is another bundle (ba_rvn/jobs/job_eval_gen_rvn_faredata): it reads only the
+# space and the questions table, never the files of this folder.
+# The YAML uses ${var.wf_*}; the SQL uses ${wf_*}, replaced in memory when it runs.
+#
+# TO_BE_DEFINED: value not known yet. The deployment stops if the SQL needs it.
+# No secrets here: authentication belongs to the CLI profile or the service principal.
+# =============================================================================
+bundle:
+  name: vis_com_ba_rvn_gen_rvn_faredata
+
+include:
+  - resources/*.yml
+
+sync:
+  exclude:
+    - .venv/**
+    - docs/**
+
+# Runs on the machine that deploys, with its Python (requirements-dev.txt) and its authentication
+# (DATABRICKS_CONFIG_PROFILE). The deployment stops if it fails.
+experimental:
+  scripts:
+    predeploy: python src/scripts/deployment/deploy_objects.py --target ${bundle.target}
+
+variables:
+  # Data
+  wf_catalog_gold:
+    description: Catalog of the Gold source
+  wf_schema_gold:
+    description: Schema of the Gold source
+    default: bi_faredata
+  wf_table_fares:
+    description: Gold table with the Faredata fares
+    default: dya_fac_rvn_faredataprice
+  wf_catalog_semantic:
+    description: Catalog where the objects of the product are created
+  wf_schema_semantic:
+    description: Schema where the objects of the product are created
+
+  # Compute and Genie
+  wf_warehouse_id:
+    description: SQL warehouse of the Genie space and of the deployment of the objects
+  wf_genie_space_id:
+    description: Id of the Genie space, for update_space.py
+  wf_eval_questions:
+    description: Table where the deployment publishes the evaluation questions (read by ba_rvn/jobs/job_eval_gen_rvn_faredata)
+    default: ${var.wf_catalog_semantic}.${var.wf_schema_semantic}.eval_gen_rvn_faredata_preguntas
+
+  # Access, always by group
+  wf_group_analysts:
+    description: Group with CAN_RUN on the space and read access to the objects (RM analysts)
+  wf_group_authors:
+    description: Group with CAN_EDIT on the space (authors)
+  wf_group_owner:
+    description: Group that owns the Unity Catalog objects, so that they do not depend on a person
+
+  # Identity of the deployed resources in qa and prd. The pipeline passes it from its variable group
+  # (--var wf_run_as_sp=... or BUNDLE_VAR_wf_run_as_sp). It is not used in dev.
+  wf_run_as_sp:
+    description: Application id of the service principal that the resources run as (qa, prd)
+    default: TO_BE_DEFINED
+
+# The workspace host is not in this file: locally it comes from the CLI profile
+# (DATABRICKS_CONFIG_PROFILE) and in the pipeline from DATABRICKS_HOST of the variable group.
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      wf_catalog_gold: gld_ba_rvn_prd
+      wf_catalog_semantic: ambassador_class
+      wf_schema_semantic: vis
+      wf_warehouse_id: 1dced1ebab06893a   # AZ-DTBK-USE-GENIE-VIS-PRD-SQLDW
+      wf_genie_space_id: 01f1dd32fc08108d8a5180c0c9b8d7a6
+      wf_group_analysts: TO_BE_DEFINED
+      wf_group_authors: TO_BE_DEFINED
+      wf_group_owner: az-gs-av-vis-bian-prd
+
+  qa:
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/VIS/COM/ba_rvn/genie/gen_rvn_faredata/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      service_principal_name: ${var.wf_run_as_sp}
+    variables:
+      wf_catalog_gold: TO_BE_DEFINED
+      wf_catalog_semantic: TO_BE_DEFINED
+      wf_schema_semantic: TO_BE_DEFINED
+      wf_warehouse_id: TO_BE_DEFINED
+      wf_genie_space_id: TO_BE_DEFINED
+      wf_group_analysts: TO_BE_DEFINED
+      wf_group_authors: TO_BE_DEFINED
+      wf_group_owner: TO_BE_DEFINED
+
+  prd:
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/VIS/COM/ba_rvn/genie/gen_rvn_faredata/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      service_principal_name: ${var.wf_run_as_sp}
+    variables:
+      wf_catalog_gold: gld_ba_rvn_prd
+      wf_catalog_semantic: TO_BE_DEFINED
+      wf_schema_semantic: TO_BE_DEFINED
+      wf_warehouse_id: TO_BE_DEFINED
+      wf_genie_space_id: TO_BE_DEFINED
+      wf_group_analysts: TO_BE_DEFINED
+      wf_group_authors: TO_BE_DEFINED
+      wf_group_owner: TO_BE_DEFINED
